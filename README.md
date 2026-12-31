@@ -8,44 +8,52 @@ También funciona sin servidor: descarga el repositorio y abre `index.html`.
 
 ## Cómo va
 
-**1. La compra.** Eliges entre 18 platos. Cada uno lleva ingredientes, minutos y días de nevera. La cesta se monta sola y se compra por paquetes: si dos platos llevan cebolla, compras una malla y no dos, así que juntar platos que comparten base abarata la compra. La compra de fondo (leche, pan, fruta, aceite, limpieza) son 30 € fijos, y hay una oferta de la semana que es la misma para todo el mundo porque sale de la semana del año.
+**1. La compra.** Eliges hasta ocho platos de 34. La cesta se compra por paquetes: si dos platos llevan cebolla, compras una malla y no dos. La tira de días de abajo enseña qué comidas quedan cubiertas (hacen falta 28 raciones) y la agenda avisa de dos compromisos que ya se conocen. 30 € se van en la compra de fondo y hay un plato de oferta.
 
-**2. El domingo.** Tienes 240 minutos y dos cacharros. Horno y fuego a la vez, o dos fuegos; dos platos de horno no caben. Cada tanda cuesta 5 minutos de montaje más lo que tarde el plato más lento, así que emparejar un guiso largo con uno corto es la diferencia entre llegar o no. Lo que no te dé tiempo a cocinar se pierde con los ingredientes ya comprados. En la nevera caben 8 táperes: ni uno más.
+**2. El domingo.** 240 minutos, dos cacharros y un solo horno. Cada tanda cuesta 5 minutos de montaje más lo que tarde el plato más lento. La tarde se va dibujando en dos carriles, así que se ve cuánto rato ha estado parado un cacharro. Lo que no dé tiempo a cocinar se pierde.
 
-**3. La semana.** Cada día hay un aviso (el peque se despierta a las 5:40, comida de equipo, la abuela con croquetas, la nevera abierta, el pescadero con oferta) y tres salidas. Cada tarjeta enseña lo que cuesta de verdad: euros, minutos, agobio, raciones, potitos. Comes de táper mientras haya; el orden importa, porque lo que caduca antes se tira si no te lo comes. El peque come de lo que cocines si el plato es suyo (sin sal, textura); si no, potito.
+**3. El congelador.** En la nevera nada aguanta más de cuatro días. Lo que se congela se para; al sacarlo dura ese día y el siguiente, y no se vuelve a congelar. Algunos platos no se dejan.
 
-**4. El informe.** Comidas caseras de 14, horas en la cocina, horas ahorradas frente a cocinar todos los días desde cero, y lo que duele: cuánto te ha costado cada hora ahorrada en comida de fuera y potitos, y cuántas raciones has tirado.
+**4. La semana.** Cada día hay un aviso con tres salidas y su coste a la vista. Después decides qué táper va a la comida y cuál a la cena: repetir plato agobia y los platos muy ricos alivian. El peque come si hoy hay en la mesa un plato suyo; si no, potito. Con el agobio en 80 o más no se puede cocinar entre semana.
+
+**5. El informe.** Puntos sobre 1.000 (comer de casa, calma, bolsillo y no tirar nada), las cuentas en un tique, pistas concretas para la próxima y un resumen para compartir.
+
+## Tipos de semana
+
+Normal, Fin de mes (82 €), Cumpleaños a las siete (150 minutos), Nevera de piso (5 táperes), Semana sin carne y Huelga de potitos. El **reto de la semana** fija tipo, oferta, agenda y sorteos: es el mismo para todo el mundo hasta que cambia la semana.
 
 ## Capturas
 
 ![Portada](capturas/portada.png)
 ![La compra](capturas/compra.png)
 ![El domingo de fogones](capturas/cocina.png)
+![La nevera y el congelador](capturas/nevera.png)
 ![Un día de la semana](capturas/dia.png)
-![El resultado del día](capturas/resultado.png)
 ![El informe](capturas/informe.png)
 
 ## Controles
 
-Todo se toca. En el ordenador, `1`, `2` y `3` eligen la opción del día. No hay nada que instalar ni cuenta que crear.
+Todo se toca. En el ordenador, `1`, `2` y `3` eligen la opción del día y `Esc` cierra las hojas. No hay nada que instalar ni cuenta que crear.
 
 ## Qué hay dentro
 
-- **18 platos** con raciones, minutos, caducidad y si valen para el peque.
-- **22 ingredientes** en cinco secciones del súper, con precio y formato inventados.
-- **18 avisos** de semana, cada uno con tres salidas y condiciones para que salgan cuando tienen sentido.
-- **8 medallas** y un récord que se queda en el navegador.
-- **La semana del día**: la oferta y los avisos salen de la semana del año, iguales para todos.
+- **34 platos** con raciones, minutos, caducidad, si se congelan y si valen para el peque.
+- **31 ingredientes** en cinco secciones del súper, con precio y formato inventados.
+- **32 avisos** de semana con tres salidas cada uno.
+- **16 medallas**, un recetario que se va llenando y un récord por tipo de semana, guardados en el navegador.
 
 ## Cómo está hecho
 
-JavaScript sin bibliotecas, sin compilar y sin imágenes: la nevera de la portada es un SVG escrito a mano y el resto es CSS. Lo único externo son dos tipos de letra de Google Fonts.
+JavaScript sin bibliotecas, sin compilar y sin imágenes: todo lo que se ve es SVG y CSS. Lo único externo son tres tipos de letra de Google Fonts.
 
 | Archivo | Qué hace |
 |---|---|
-| `js/datos.js` | Platos, ingredientes, avisos, medallas y textos. Lo primero que tocar para añadir contenido |
-| `js/motor.js` | Las reglas: cesta, tandas, caducidades, semana, puntuación. No toca la pantalla y se ejecuta en Node |
-| `js/juego.js` | Pantallas, controles y guardado en `localStorage` |
+| `js/datos.js` | Platos, ingredientes, avisos, tipos de semana y medallas. Lo primero que tocar para añadir contenido |
+| `js/motor.js` | Las reglas. No toca la pantalla y se ejecuta en Node |
+| `js/dibujo.js` | Los dibujos: comida, táperes, personajes, cocina y portada |
+| `js/juego.js` | Pantallas, controles, sonido y guardado en `localStorage` |
+
+Al cambiar un archivo de `js/` o `css/`, sube el `?v=` de `index.html` para que el navegador no sirva la copia vieja.
 
 ## Pruebas
 
@@ -53,7 +61,7 @@ JavaScript sin bibliotecas, sin compilar y sin imágenes: la nevera de la portad
 node --test tests/motor.test.js
 ```
 
-Comprueban que el contenido está completo, que la cesta compra paquetes enteros y comparte ingredientes, que una tanda cuesta lo que el plato más lento, que la nevera nunca pasa de 8 táperes, que las raciones cuadran (cocinadas = comidas + tiradas + las que quedan), que un táper caducado se tira y no se come, que el peque come potito salvo que haya plato suyo, que la misma semilla da la misma semana y que 300 semanas al azar no rompen ningún número.
+Comprueban, entre otras cosas, que el contenido está completo, que las raciones cuadran, que lo congelado no caduca, que lo que enseña la pantalla antes de pasar el día es lo que pasa, que la agenda se cumple, que cada tipo de semana puede llegar a 700 puntos, que todas las medallas se pueden ganar y que 300 semanas al azar no rompen ningún número.
 
 ## Lo que no hace
 

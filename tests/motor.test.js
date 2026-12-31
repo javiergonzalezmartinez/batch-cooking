@@ -9,7 +9,7 @@ for (const f of ['js/datos.js', 'js/motor.js']) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), ctx, { filename: f });
 }
 const M = ctx.module.exports;
-const D = vm.runInContext('({CONFIG,INGREDIENTES,PLATOS,AVISOS,MEDALLAS,SECCIONES,CONDICIONES})', ctx);
+const D = vm.runInContext('({CONFIG,INGREDIENTES,PLATOS,AVISOS,AVISO_LLANO,ESCENARIOS,MEDALLAS,SECCIONES,CONDICIONES})', ctx);
 
 const nueva = (semilla) => M.nuevaPartida({ semilla: semilla || 'prueba' });
 
@@ -42,6 +42,12 @@ function cocinarTodo(e, platos) {
   return M.terminarCocina(s);
 }
 
+/* La opción pedida o, si el agobio la bloquea, la primera que se pueda. */
+function jugarAzar(s, i) {
+  for (const k of [i, 0, 1, 2]) { const r = M.jugarDia(s, k); if (r.ok) return r.estado; }
+  assert.fail('ninguna opción disponible');
+}
+
 function semana(estado, decide) {
   let s = estado, vueltas = 0;
   while (!s.terminada) {
@@ -49,9 +55,7 @@ function semana(estado, decide) {
     const ops = M.opcionesDia(s);
     let i = decide(s, ops);
     if (i < 0 || i >= ops.length) i = 0;
-    const r = M.jugarDia(s, i);
-    assert.ok(r.ok, r.motivo);
-    s = M.siguienteDia(r.estado);
+    s = M.siguienteDia(jugarAzar(s, i));
   }
   return s;
 }
@@ -60,13 +64,13 @@ test('el contenido está completo y bien formado', () => {
   assert.strictEqual(new Set(D.PLATOS.map(p => p.id)).size, D.PLATOS.length, 'platos repetidos');
   assert.strictEqual(new Set(D.INGREDIENTES.map(i => i.id)).size, D.INGREDIENTES.length, 'ingredientes repetidos');
   assert.strictEqual(new Set(D.AVISOS.map(a => a.id)).size, D.AVISOS.length, 'avisos repetidos');
-  assert.ok(D.PLATOS.length >= 16, 'pocos platos');
-  assert.ok(D.AVISOS.length >= 15, 'pocos avisos');
+  assert.ok(D.PLATOS.length >= 30, 'pocos platos');
+  assert.ok(D.AVISOS.length >= 30, 'pocos avisos');
   for (const p of D.PLATOS) {
     assert.ok(['horno', 'fuego', 'frio'].includes(p.equipo), p.id + ' equipo');
     assert.ok(p.raciones >= 3 && p.raciones <= 5, p.id + ' raciones');
     assert.ok(p.min >= 20 && p.min <= 90, p.id + ' minutos');
-    assert.ok(p.caduca >= 2 && p.caduca <= 6, p.id + ' caducidad');
+    assert.ok(p.caduca >= 2 && p.caduca <= 4, p.id + ' caducidad');
     assert.ok(p.ing.length >= 3, p.id + ' ingredientes');
     assert.ok(p.nota && p.nota.length > 20, p.id + ' nota');
     for (const [id, cant] of p.ing) {
@@ -74,7 +78,7 @@ test('el contenido está completo y bien formado', () => {
       assert.ok(cant > 0 && cant <= 1, p.id + ' cantidad rara en ' + id);
     }
   }
-  for (const a of D.AVISOS) {
+  for (const a of [...D.AVISOS, { ...D.AVISO_LLANO, dias: [1] }]) {
     assert.ok(a.dias.length >= 1 && a.dias.every(d => d >= 1 && d <= 7), a.id + ' días');
     assert.strictEqual(a.opciones.length, 3, a.id + ' opciones');
     assert.ok(a.texto.length > 30, a.id + ' texto');
@@ -82,9 +86,12 @@ test('el contenido está completo y bien formado', () => {
       assert.ok(o.t && o.d, a.id + ' opción sin título o descripción');
       const claves = Object.keys(o.e);
       for (const k of claves) {
-        assert.ok(['eur', 'agobio', 'min', 'raciones', 'caduca', 'tira', 'congela', 'potito', 'sinComida', 'orden', 'riesgo', 'bebe', 'nombre'].includes(k), a.id + ' efecto raro: ' + k);
+        assert.ok(['eur', 'agobio', 'min', 'raciones', 'caduca', 'tira', 'congela', 'potito', 'salta', 'por', 'casera', 'invita', 'peque', 'regalo', 'riesgo', 'bebe', 'nombre'].includes(k), a.id + ' efecto raro: ' + k);
       }
     }
+    // siempre hay una salida sin fogones, para cuando el agobio no deja cocinar
+    assert.ok(a.opciones.some(o => !o.e.min), a.id + ' sin salida sin cocinar');
+    for (const o of a.opciones) if (o.e.salta) assert.ok(o.e.por, a.id + ' salta sin decir dónde se come');
     // cada aviso tiene al menos una salida que no cuesta dinero
     assert.ok(a.opciones.some(o => !(o.e.eur < 0)), a.id + ' sin salida gratis');
   }
@@ -189,7 +196,7 @@ test('la semana son siete días, catorce comidas y termina', () => {
   const fin = semana(estado, () => 0);
   assert.ok(fin.terminada);
   assert.strictEqual(fin.dias.length, 7);
-  assert.strictEqual(fin.stats.caseras + fin.stats.improvisionadas + fin.stats.saltadas, 14);
+  assert.strictEqual(fin.stats.caseras + fin.stats.improvisadas + fin.stats.saltadas, 14);
   assert.strictEqual(fin.dia, 8);
 });
 
@@ -225,23 +232,23 @@ test('un táper caducado no se come: se tira', () => {
 });
 
 test('el peque come potito salvo que haya un plato suyo', () => {
-  const conBebe = { nevera: [{ id: 'a', plato: 'lentejas', nombre: 'Lentejas', raciones: 4, caduca: 5, bebe: true, gusta: 2 }], potitos: 3, euros: 50, agobio: 10, stats: { caseras: 0, improvisionadas: 0, diasBebe: 0, potitosGastados: 0, extras: 0 } };
+  const conBebe = { nevera: [{ id: 'a', plato: 'lentejas', nombre: 'Lentejas', raciones: 4, caduca: 5, bebe: true, gusta: 2 }], potitos: 3, euros: 50, agobio: 10, stats: { caseras: 0, improvisadas: 0, diasBebe: 0, potitosGastados: 0, extras: 0 } };
   const r1 = M.comer(conBebe);
   assert.strictEqual(r1.estado.potitos, 3);
   assert.strictEqual(r1.estado.stats.diasBebe, 1);
-  const sinBebe = { nevera: [{ id: 'a', plato: 'albondigas', nombre: 'Albóndigas', raciones: 4, caduca: 5, bebe: false, gusta: 3 }], potitos: 3, euros: 50, agobio: 10, stats: { caseras: 0, improvisionadas: 0, diasBebe: 0, potitosGastados: 0, extras: 0 } };
+  const sinBebe = { nevera: [{ id: 'a', plato: 'albondigas', nombre: 'Albóndigas', raciones: 4, caduca: 5, bebe: false, gusta: 3 }], potitos: 3, euros: 50, agobio: 10, stats: { caseras: 0, improvisadas: 0, diasBebe: 0, potitosGastados: 0, extras: 0 } };
   const r2 = M.comer(sinBebe);
   assert.strictEqual(r2.estado.potitos, 2);
   assert.strictEqual(r2.estado.stats.diasBebe, 0);
-  const sinNada = { nevera: [], potitos: 0, euros: 50, agobio: 10, stats: { caseras: 0, improvisionadas: 0, diasBebe: 0, potitosGastados: 0, extras: 0 } };
+  const sinNada = { nevera: [], potitos: 0, euros: 50, agobio: 10, stats: { caseras: 0, improvisadas: 0, diasBebe: 0, potitosGastados: 0, extras: 0 } };
   const r3 = M.comer(sinNada);
   assert.ok(r3.estado.euros < 50, 'debería haber comprado el potito');
 });
 
 test('sin táper se improvisa y se paga', () => {
-  const e = { nevera: [], potitos: 2, euros: 40, agobio: 10, stats: { caseras: 0, improvisionadas: 0, diasBebe: 0, potitosGastados: 0, extras: 0 } };
+  const e = { nevera: [], potitos: 2, euros: 40, agobio: 10, stats: { caseras: 0, improvisadas: 0, diasBebe: 0, potitosGastados: 0, extras: 0 } };
   const r = M.comer(e);
-  assert.strictEqual(r.estado.stats.improvisionadas, 2);
+  assert.strictEqual(r.estado.stats.improvisadas, 2);
   assert.ok(r.estado.euros < 40);
   assert.ok(r.estado.agobio > 10);
   const sinDinero = { ...e, euros: 0, agobio: 50 };
@@ -269,9 +276,9 @@ test('el informe cuadra consigo mismo', () => {
   const { estado } = cocinarTodo(nueva('informe'), ['lentejas', 'pollo_asado', 'crema', 'tortilla', 'boloñesa']);
   const fin = semana(estado, () => 0);
   const inf = M.informe(fin);
-  assert.strictEqual(inf.caseras + inf.fuera + inf.saltadas, 14);
+  assert.strictEqual(inf.caseras + inf.improvisadas + inf.saltadas, 14);
   assert.ok(Math.abs(inf.gastado - (inf.compra + inf.extras)) < 0.02, 'gastado = compra + extras');
-  assert.ok(Math.abs(inf.horasAhorradas - (14 * D.CONFIG.minPorComida - inf.horasCocina * 60) / 60) < 0.15);
+  assert.ok(Math.abs(inf.horasAhorradas - (inf.caseras * D.CONFIG.minPorComida - inf.horasCocina * 60) / 60) < 0.15);
   assert.ok(inf.puntos >= 0 && inf.puntos <= 1000);
   assert.ok(inf.medallas.every(id => D.MEDALLAS.some(m => m.id === id)));
   assert.ok(inf.porComida > 0);
@@ -289,7 +296,7 @@ test('jugando con cabeza se llega lejos; eligiendo al azar, menos', () => {
     // al azar
     let s = estado, kk = 0;
     const rnd = (n) => { kk = (kk * 9301 + 49297 + sem.length) % 233280; return kk % n; };
-    while (!s.terminada) s = M.siguienteDia(M.jugarDia(s, rnd(3)).estado);
+    while (!s.terminada) s = M.siguienteDia(jugarAzar(s, rnd(3)));
     azar += M.informe(s).caseras;
   }
   assert.ok(bien / N > 9, 'jugando bien deberían salir más de 9 comidas caseras de media: ' + bien / N);
@@ -323,7 +330,7 @@ test('300 semanas al azar no rompen nada', () => {
     let vueltas2 = 0;
     while (!s.terminada && vueltas2++ < 20) {
       const n = M.opcionesDia(s).length;
-      s = M.siguienteDia(M.jugarDia(s, Math.floor(Math.random() * n)).estado);
+      s = M.siguienteDia(jugarAzar(s, Math.floor(Math.random() * n)));
       for (const k2 of ['euros', 'agobio', 'potitos', 'minutos']) {
         assert.ok(Number.isFinite(s[k2]) && s[k2] >= 0, k2 + ' roto: ' + s[k2]);
       }
@@ -338,3 +345,118 @@ test('300 semanas al azar no rompen nada', () => {
     assert.ok(Number.isFinite(inf.horasAhorradas));
   }
 });
+
+/* ---------- reglas de la segunda versión ---------- */
+const taper = (id, extra) => ({ id, plato: id, nombre: id, raciones: 4, caduca: 4, bebe: true, gusta: 2, congela: true, mejora: false, ...extra });
+const enSemana = (nevera, extra) => ({ ...M.nuevaPartida({ semilla: 'x' }), fase: 'semana', dia: 1, agenda: {}, nevera, ...extra });
+
+test('el congelador para el reloj, tiene tope y no se recongela', () => {
+  let s = enSemana([taper('a'), taper('b', { congela: false })]);
+  assert.ok(!M.congelar(s, 'b').ok, 'b no se congela');
+  s = M.congelar(s, 'a').estado;
+  assert.strictEqual(s.congelador.length, 1);
+  s = { ...s, dia: 6 };
+  s = M.tirarCaducados(s).estado;
+  assert.strictEqual(s.congelador.length, 1, 'lo congelado no caduca');
+  s = M.descongelar(s, 'a').estado;
+  assert.strictEqual(s.nevera[0].caduca, 7);
+  assert.ok(!M.congelar(s, 'a').ok, 'no se recongela');
+  const lleno = enSemana([taper('z')], { congelador: [1, 2, 3, 4].map(n => taper('c' + n)) });
+  assert.ok(!M.congelar(lleno, 'z').ok);
+});
+
+test('se come el táper elegido, y repetir plato agobia', () => {
+  const s = enSemana([taper('a', { caduca: 1 }), taper('b'), taper('c')]);
+  const r = M.comer(s, { comida: 'c', cena: 'b' });
+  assert.deepStrictEqual(Array.from(r.detalle, d => d.que).slice(0, 2), ['c', 'b']);
+  const rep = M.comer(s, { comida: 'b', cena: 'b' }).estado;
+  assert.ok(rep.agobio > r.estado.agobio);
+  assert.strictEqual(rep.stats.repetidas, 1);
+});
+
+test('comer fuera no gasta el táper de esa comida', () => {
+  const s = enSemana([taper('a')]);
+  const r = M.comer(s, {}, { cena: { por: 'pizza' } });
+  assert.strictEqual(r.estado.nevera[0].raciones, 2);
+  assert.strictEqual(r.estado.stats.pagadasFuera, 1);
+});
+
+test('lo que prevé la pantalla es lo que pasa', () => {
+  for (let k = 0; k < 60; k++) {
+    let s = cocinarTodo(nueva('prev-' + k), ['lentejas', 'pollo_asado', 'crema', 'tortilla', 'chili']).estado;
+    while (!s.terminada) {
+      const i = k % 3, v = M.prever(s, i);
+      const r = M.jugarDia(s, i, v.menu);
+      if (r.ok) assert.deepStrictEqual(JSON.stringify(r.estado.resultado.detalle), JSON.stringify(v.detalle));
+      s = M.siguienteDia(r.ok ? r.estado : jugarAzar(s, 0));
+    }
+  }
+});
+
+test('la agenda se cumple y los avisos no se repiten', () => {
+  for (let k = 0; k < 80; k++) {
+    const e0 = nueva('agenda-' + k);
+    assert.strictEqual(Object.keys(e0.agenda).length, 2);
+    const fin = semana(cocinarTodo(e0, ['lentejas', 'crema', 'chili']).estado, () => 0);
+    for (const d in e0.agenda) assert.strictEqual(fin.dias[d - 1].aviso, e0.agenda[d]);
+    assert.strictEqual(new Set(fin.dias.map(d => d.aviso)).size >= 6, true, 'avisos repetidos');
+  }
+});
+
+test('todos los tipos de semana se pueden jugar y todas las medallas se pueden ganar', () => {
+  const ganadas = new Set();
+  for (const esc of D.ESCENARIOS) {
+    let mejor = 0;
+    for (let k = 0; k < 150; k++) {
+      const s = jugarBien(M.nuevaPartida({ semilla: 'esc-' + k, escenario: esc.id }), k);
+      M.informe(s).medallas.forEach(m => ganadas.add(m));
+      mejor = Math.max(mejor, M.puntos(s));
+    }
+    assert.ok(mejor >= 700, esc.id + ' no pasa de ' + mejor);
+  }
+  const vivo = { ...enSemana([]), agobio: 85 };
+  M.medallasDe(vivo).forEach(m => ganadas.add(m.id));
+  assert.strictEqual(D.MEDALLAS.map(m => m.id).filter(id => !ganadas.has(id)).join(), '');
+});
+
+/* Alguien que juega con cabeza: mira los días cubiertos al comprar, congela y no gasta de más. */
+function jugarBien(e, k) {
+  const rnd = M.dado('bien' + k);
+  let s = e;
+  const topeMin = M.reglas(s).minutosCocina;
+  for (let v = 0; v < 8; v++) {
+    const base = M.costeTotal(s.platos, s.oferta);
+    const cand = M.platosDe(s).filter(p => !s.platos.includes(p.id) && M.puedeElegir(s, p.id).ok && M.minutosOptimos(s.platos.concat(p.id)) <= topeMin)
+      .map(p => ({ p, v: (M.cobertura(s, s.platos.concat(p.id)).reduce((a, b) => a + b, 0)) * 3 - (M.costeTotal(s.platos.concat(p.id), s.oferta) - base) + p.gusta + rnd() * 4 }))
+      .sort((a, b) => b.v - a.v);
+    if (!cand.length) break;
+    s = M.alternar(s, cand[0].p.id).estado;
+  }
+  s = M.cerrarCompra(s).estado;
+  let g = 0;
+  while (s.pendientes.length && g++ < 20) {
+    if (s.nevera.length > M.reglas(s).huecos - 2) { const t = s.nevera.find(x => M.congelar(s, x.id).ok); if (t) s = M.congelar(s, t.id).estado; }
+    const o = s.pendientes.slice().sort((a, b) => M.platoDe(b).min - M.platoDe(a).min);
+    const par = o.find((x, i) => i && M.puedeTanda(s, o[0], x).ok);
+    const uno = o.find(x => M.puedeTanda(s, x, null).ok);
+    if (!par && !uno) break;
+    s = (par ? M.tanda(s, o[0], par) : M.tanda(s, uno, null)).estado;
+  }
+  for (const t of s.nevera.slice().sort((a, b) => b.raciones - a.raciones)) {
+    if (s.nevera.length <= 4) break;
+    const r = M.congelar(s, t.id); if (r.ok) s = r.estado;
+  }
+  s = M.terminarCocina(s).estado;
+  while (!s.terminada) {
+    if (M.raciones(s) < 5 && s.congelador.length) s = M.descongelar(s, s.congelador[0].id).estado;
+    let mejor = null;
+    M.opcionesDia(s).forEach((o, i) => {
+      const r = M.jugarDia(s, i); if (!r.ok) return;
+      const x = r.estado, val = x.stats.caseras * 40 + x.stats.invitadas * 30 - x.agobio * 1.6 + Math.min(28, x.euros) * 5 + M.raciones(x) * 6 - x.stats.improvisadas * 30;
+      if (!mejor || val > mejor.val) mejor = { val, x };
+    });
+    s = M.siguienteDia(mejor.x);
+  }
+  return s;
+}
+module.exports = { jugarBien, cocinarTodo };
