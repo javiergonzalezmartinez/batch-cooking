@@ -58,16 +58,16 @@ const INGREDIENTES = [
    caduca: días que aguanta en la nevera contando desde el domingo.
    bebe: el peque de 16 meses come de ahí sin adaptar nada. */
 const PLATOS = [
-  { id: 'lentejas', nombre: 'Lentejas con verduras', cat: 'legumbre', equipo: 'fuego', raciones: 4, min: 50, caduca: 5, bebe: true, gusta: 2,
+  { id: 'lentejas', nombre: 'Lentejas con verduras', cat: 'legumbre', equipo: 'fuego', raciones: 4, min: 50, caduca: 6, bebe: true, gusta: 2,
     ing: [['lentejas', .5], ['cebolla', .25], ['zanahoria', .3], ['patata', .2], ['tomate', .4], ['pimiento', .3]],
     nota: 'El clásico. Aguanta toda la semana y mejora al tercer día.' },
-  { id: 'garbanzos', nombre: 'Garbanzos con espinacas', cat: 'legumbre', equipo: 'fuego', raciones: 4, min: 50, caduca: 4, bebe: true, gusta: 2,
+  { id: 'garbanzos', nombre: 'Garbanzos con espinacas', cat: 'legumbre', equipo: 'fuego', raciones: 4, min: 50, caduca: 5, bebe: true, gusta: 2,
     ing: [['garbanzos', .5], ['espinaca', .5], ['cebolla', .2], ['tomate', .4], ['pimiento', .2]],
     nota: 'Barato, llena y el peque lo come con cuchara.' },
-  { id: 'pollo_asado', nombre: 'Pollo asado con patatas', cat: 'carne', equipo: 'horno', raciones: 5, min: 75, caduca: 4, bebe: true, gusta: 3,
+  { id: 'pollo_asado', nombre: 'Pollo asado con patatas', cat: 'carne', equipo: 'horno', raciones: 5, min: 75, caduca: 5, bebe: true, gusta: 3,
     ing: [['pollo', 1], ['patata', .5], ['cebolla', .2], ['limon', .3]],
     nota: 'Un pollo entero da para dos comidas y una sopa. El horno trabaja solo.' },
-  { id: 'pollo_guisado', nombre: 'Pollo guisado con tomate', cat: 'carne', equipo: 'fuego', raciones: 4, min: 55, caduca: 4, bebe: true, gusta: 2,
+  { id: 'pollo_guisado', nombre: 'Pollo guisado con tomate', cat: 'carne', equipo: 'fuego', raciones: 4, min: 55, caduca: 5, bebe: true, gusta: 2,
     ing: [['muslo', .8], ['tomate', .5], ['cebolla', .25], ['pimiento', .3], ['zanahoria', .2]],
     nota: 'Se hace solo mientras haces otra cosa. Ojo con la sal del peque.' },
   { id: 'merluza', nombre: 'Merluza en salsa verde', cat: 'pescado', equipo: 'fuego', raciones: 4, min: 35, caduca: 2, bebe: true, gusta: 2,
@@ -76,7 +76,7 @@ const PLATOS = [
   { id: 'salmon', nombre: 'Salmón al horno con calabacín', cat: 'pescado', equipo: 'horno', raciones: 3, min: 30, caduca: 2, bebe: true, gusta: 3,
     ing: [['salmon', 1], ['calabacin', .5], ['cebolla', .2], ['limon', .3]],
     nota: 'Caro por ración. Riquísimo. Caduca antes de que te acuerdes.' },
-  { id: 'albondigas', nombre: 'Albóndigas en salsa', cat: 'carne', equipo: 'fuego', raciones: 5, min: 60, caduca: 4, bebe: false, gusta: 3,
+  { id: 'albondigas', nombre: 'Albóndigas en salsa', cat: 'carne', equipo: 'fuego', raciones: 5, min: 60, caduca: 5, bebe: false, gusta: 3,
     ing: [['ternera', 1], ['huevos', .15], ['tomate', .5], ['cebolla', .2], ['zanahoria', .2]],
     nota: 'La salsa lleva sal: el peque come potito ese día.' },
   { id: 'arroz_pollo', nombre: 'Arroz con pollo y verduras', cat: 'arroz', equipo: 'fuego', raciones: 4, min: 40, caduca: 3, bebe: true, gusta: 2,
@@ -94,7 +94,7 @@ const PLATOS = [
   { id: 'crema', nombre: 'Crema de calabacín y puerro', cat: 'verdura', equipo: 'fuego', raciones: 4, min: 30, caduca: 3, bebe: true, gusta: 2,
     ing: [['calabacin', .6], ['puerro', .5], ['patata', .2], ['cebolla', .15]],
     nota: 'Cena de domingo noche y dos táperes más. Congela de lujo.' },
-  { id: 'estofado', nombre: 'Estofado de ternera', cat: 'carne', equipo: 'fuego', raciones: 5, min: 85, caduca: 4, bebe: false, gusta: 3,
+  { id: 'estofado', nombre: 'Estofado de ternera', cat: 'carne', equipo: 'fuego', raciones: 5, min: 85, caduca: 5, bebe: false, gusta: 3,
     ing: [['ternera', 1], ['patata', .5], ['zanahoria', .4], ['cebolla', .3], ['tomate', .4]],
     nota: 'Hora y media de olla. Mientras, haces otras tres cosas.' },
   { id: 'pisto', nombre: 'Pisto con huevo', cat: 'verdura', equipo: 'fuego', raciones: 4, min: 45, caduca: 3, bebe: true, gusta: 2,
@@ -138,7 +138,7 @@ const AVISOS = [
     texto: 'Comida de equipo en el trabajo. Pagan ellos y sobra comida. Tu táper se queda para mañana.',
     opciones: [
       { t: 'Ir y guardar el táper', d: 'Comes gratis y el táper aguanta un día más.', e: { sinComida: 1, agobio: -4 } },
-      { t: 'Ir y traerte dos raciones', d: 'Para cenar en casa. Nadie se va a enfadar.', e: { sinComida: 1, agobio: -2, raciones: 2, caduca: 1 } },
+      { t: 'Ir y traerte dos raciones', d: 'Para cenar en casa. Nadie se va a enfadar.', e: { sinComida: 1, agobio: -2, raciones: 2, caduca: 1, nombre: 'Sobras de la comida de equipo' } },
       { t: 'Quedarte con tu táper', d: 'Ya tenías comida. Y ya tenías ganas de no hablar de curro.', e: { agobio: 3 } }
     ] },
   { id: 'abuela', dias: [4, 5, 6],
@@ -146,7 +146,7 @@ const AVISOS = [
     opciones: [
       { t: 'Cenar croquetas y guardar el táper', d: 'Se cena lo que trae y el táper pasa a mañana.', e: { sinComida: 1, agobio: -5 } },
       { t: 'Croquetas de primero y táper de segundo', d: 'Así no se acumula nada en la nevera.', e: { agobio: -2 } },
-      { t: 'Congelar la mitad de las croquetas', d: 'Para otro día que venga mal.', e: { agobio: -3, raciones: 2, caduca: 2 } }
+      { t: 'Congelar la mitad de las croquetas', d: 'Para otro día que venga mal.', e: { agobio: -3, raciones: 2, caduca: 2, nombre: 'Croquetas de la abuela' } }
     ] },
   { id: 'nevera_llena', dias: [3, 4, 5], cuando: e => e.nevera.length >= CONFIG.huecos,
     texto: 'La nevera está a reventar y no entra ni el yogur. Hay que hacer sitio.',
@@ -186,7 +186,7 @@ const AVISOS = [
   { id: 'oferta_pescado', dias: [1, 2],
     texto: 'El pescadero tiene merluza a mitad de precio porque cierra por vacaciones. Hoy o nunca.',
     opciones: [
-      { t: 'Comprar dos bandejas', d: 'Se congela y da dos comidas.', e: { eur: -6, raciones: 4, caduca: 3, agobio: -2 } },
+      { t: 'Comprar dos bandejas', d: 'Se congela y da dos comidas.', e: { eur: -6, raciones: 4, caduca: 3, agobio: -2, nombre: 'Merluza del pescadero' } },
       { t: 'Comprar una y cocinarla ya', d: 'Cena de hoy y táper de mañana.', e: { eur: -3, min: 25, raciones: 3, caduca: 2, agobio: 2 } },
       { t: 'Pasar. Ya tienes nevera', d: 'No se puede comprar por comprar.', e: { agobio: 1 } }
     ] },
@@ -221,8 +221,8 @@ const AVISOS = [
   { id: 'dieta', dias: [2, 3, 4, 5],
     texto: 'Te has propuesto comer verdura todos los días. La nevera dice otra cosa.',
     opciones: [
-      { t: 'Añadir una crema de verduras a la semana', d: 'Media hora y tres cenas resueltas.', e: { min: 35, raciones: 4, caduca: 3, agobio: 3 } },
-      { t: 'Comprar verdura ya cortada', d: 'Paga la pereza y ahorra tiempo.', e: { eur: -9, raciones: 3, caduca: 2, agobio: -3 } },
+      { t: 'Añadir una crema de verduras a la semana', d: 'Media hora y tres cenas resueltas.', e: { min: 35, raciones: 4, caduca: 3, agobio: 3, nombre: 'Crema de verduras de entre semana' } },
+      { t: 'Comprar verdura ya cortada', d: 'Paga la pereza y ahorra tiempo.', e: { eur: -9, raciones: 3, caduca: 2, agobio: -3, nombre: 'Verdura ya cortada' } },
       { t: 'Que la verdura sea el postre: fruta', d: 'Cumplido y sin cocinar.', e: { eur: -4, agobio: 1 } }
     ] },
   { id: 'trabajo_extra', dias: [2, 3, 4],

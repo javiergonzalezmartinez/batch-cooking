@@ -66,7 +66,7 @@ test('el contenido está completo y bien formado', () => {
     assert.ok(['horno', 'fuego', 'frio'].includes(p.equipo), p.id + ' equipo');
     assert.ok(p.raciones >= 3 && p.raciones <= 5, p.id + ' raciones');
     assert.ok(p.min >= 20 && p.min <= 90, p.id + ' minutos');
-    assert.ok(p.caduca >= 2 && p.caduca <= 5, p.id + ' caducidad');
+    assert.ok(p.caduca >= 2 && p.caduca <= 6, p.id + ' caducidad');
     assert.ok(p.ing.length >= 3, p.id + ' ingredientes');
     assert.ok(p.nota && p.nota.length > 20, p.id + ' nota');
     for (const [id, cant] of p.ing) {
