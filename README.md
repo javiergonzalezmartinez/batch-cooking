@@ -22,6 +22,7 @@ También funciona sin servidor: descarga el repositorio y abre `index.html`.
 ![La compra](capturas/compra.png)
 ![El domingo de fogones](capturas/cocina.png)
 ![Un día de la semana](capturas/dia.png)
+![El resultado del día](capturas/resultado.png)
 ![El informe](capturas/informe.png)
 
 ## Controles
