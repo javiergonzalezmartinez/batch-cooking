@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Batch cooking · la semana de los táperes</title>
+<meta name="description" content="Juego de gestionar la comida de una semana para tres, con un bebé de 16 meses: la compra, el domingo de fogones, los táperes que caducan y el informe de lo que has cocinado de verdad.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Batch cooking">
+<meta property="og:description" content="Una semana de táperes para tres. Cocina el domingo, sobrevive hasta el viernes.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f2418">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%232f2418'/%3E%3Crect x='8' y='17' width='24' height='14' rx='3' fill='%23e8a93b'/%3E%3Crect x='6' y='13' width='28' height='5' rx='2' fill='%23f6efe2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500..800&family=Nunito+Sans:wght@400..800&display=swap">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<div id="app">
+  <header id="barra" hidden>
+    <div class="dato"><small id="l-eur">Cartera</small><b id="v-eur">—</b></div>
+    <div class="dato"><small id="l-nev">Nevera</small><b id="v-nev">—</b></div>
+    <div class="dato"><small>Agobio</small><b id="v-ago">—</b><i class="barra"><i id="b-ago"></i></i></div>
+    <div class="dato"><small id="l-cuando">Domingo</small><b id="v-cuando">—</b></div>
+  </header>
+  <main id="vista" aria-live="polite"></main>
+</div>
+<div id="telon"><div id="carta" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<p id="tostada" role="status" aria-live="polite"></p>
+<noscript>Este juego necesita JavaScript. No hay nada que instalar: es una página.</noscript>
+<script src="js/datos.js"></script>
+<script src="js/motor.js"></script>
+<script src="js/juego.js"></script>
+</body>
+</html>
