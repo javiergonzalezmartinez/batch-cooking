@@ -128,6 +128,21 @@ function alternar(estado, id) {
 function minutosPlatos(ids) {
   return ids.reduce((s, id) => s + platoDe(id).min, 0);
 }
+/* Lo que se tarda de verdad con dos cacharros: el plato más largo de cada tanda
+   manda, y en el horno no caben dos a la vez. Ordenar de más largo a más corto y
+   emparejar en ese orden es la mejor forma simple de repartir. */
+function minutosOptimos(ids) {
+  const cola = ids.slice().sort((a, b) => platoDe(b).min - platoDe(a).min);
+  let total = 0;
+  while (cola.length) {
+    const uno = cola.shift();
+    const i = cola.findIndex(x => platoDe(x).equipo !== 'horno' || platoDe(uno).equipo !== 'horno');
+    let pareja = null;
+    if (i >= 0) pareja = cola.splice(i, 1)[0];
+    total += CONFIG.montaje + Math.max(platoDe(uno).min, pareja ? platoDe(pareja).min : 0);
+  }
+  return total;
+}
 function cerrarCompra(estado) {
   const e = copia(estado);
   if (!e.platos.length) return { ok: false, motivo: 'No has cogido ni un plato', estado };
@@ -426,7 +441,7 @@ function semillaDelDia(fecha) {
 
 const Motor = {
   VERSION, nuevaPartida, ofertaDe, precioPlato, cestaDe, costeTotal, listaCompra, puedeElegir, alternar,
-  minutosPlatos, cerrarCompra, puedeTanda, costeTanda, tanda, terminarCocina,
+  minutosPlatos, minutosOptimos, cerrarCompra, puedeTanda, costeTanda, tanda, terminarCocina,
   avisoDe, opcionesDia, jugarDia, siguienteDia, comer, tirarCaducados, raciones, hayBebe,
   puntos, informe, medallasDe, semillaDelDia, redondear, CONFIG
 };

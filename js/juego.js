@@ -120,7 +120,7 @@
   function renderCompra() {
     const cesta = M.cestaDe(e.platos, e.oferta);
     const total = M.costeTotal(e.platos, e.oferta);
-    const mins = M.minutosPlatos(e.platos);
+    const mins = M.minutosOptimos(e.platos);
     const oferta = PLATOS.find(p => p.id === e.oferta.plato);
     const filas = PLATOS.map(p => {
       const dentro = e.platos.includes(p.id);
@@ -149,7 +149,7 @@
       <div class="fija"><div class="dentro">
         <div class="cuenta">
           <b class="${total > CONFIG.presupuesto ? 'paso' : ''}">${eur(total)}</b>
-          de ${CONFIG.presupuesto} € · ${e.platos.length} platos · ${mins} min de cocina
+          de ${CONFIG.presupuesto} € · ${e.platos.length} platos · ~${mins} min con dos cacharros
         </div>
         <button class="btn claro" data-accion="lista" ${e.platos.length ? '' : 'disabled'}>La lista</button>
         <button class="btn fuerte" data-accion="comprar" ${e.platos.length ? '' : 'disabled'}>Comprar</button>

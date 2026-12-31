@@ -5,7 +5,7 @@
 const CONFIG = {
   presupuesto: 110,      // € para la semana
   fondo: 30,             // la compra de fondo: leche, pan, fruta, aceite, limpieza
-  minutosCocina: 200,    // lo que dura el domingo de batch cooking
+  minutosCocina: 240,    // lo que dura el domingo de batch cooking (4 horas)
   huecos: 8,             // tuppers que caben en la nevera
   agobioInicial: 15,
   potitos: 5,            // potitos en el armario

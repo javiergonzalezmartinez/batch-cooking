@@ -158,6 +158,21 @@ test('cocinar llena la nevera y gasta el tiempo justo', () => {
   assert.ok(e.nevera.every(t => t.raciones >= 3 && t.caduca >= 2));
 });
 
+test('los minutos con dos cacharros nunca pasan de la suma ni bajan de la mitad', () => {
+  for (const cesta of [['lentejas', 'pollo_asado'], ['lentejas', 'pollo_asado', 'crema', 'tortilla'], D.PLATOS.map(p => p.id).slice(0, 6)]) {
+    const suma = M.minutosPlatos(cesta);
+    const opt = M.minutosOptimos(cesta);
+    assert.ok(opt <= suma, 'no puede tardar más que uno detrás de otro');
+    assert.ok(opt >= suma / 2, 'tampoco la mitad de la mitad');
+  }
+  // dos platos de horno no se emparejan: 75 + 65 + dos montajes
+  assert.strictEqual(M.minutosOptimos(['pollo_asado', 'lasana']), 5 + 75 + 5 + 65);
+  // horno y fuego sí
+  assert.strictEqual(M.minutosOptimos(['pollo_asado', 'lentejas']), 5 + 75);
+  // el horno manda: empareja el fuego más largo y el otro va solo
+  assert.strictEqual(M.minutosOptimos(['pollo_asado', 'tortilla', 'crema']), 5 + 75 + 5 + 30);
+});
+
 test('lo que no se cocina se pierde', () => {
   let e = nueva();
   e = M.alternar(e, 'lentejas').estado;
