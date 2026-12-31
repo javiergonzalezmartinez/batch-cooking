@@ -276,6 +276,9 @@
           ${r.tirados.length ? '<p class="nota">Se ha ido a la basura: ' + r.tirados.map(esc).join(', ') + '.</p>' : ''}
           <ul class="detalle">${r.detalle.map(linea).join('')}</ul>
         </div>
+        <p class="titulo-lista">En la nevera ahora</p>
+        <div class="nevera">${e.nevera.length ? e.nevera.slice().sort((a, b) => a.caduca - b.caduca).map(t => `<span class="tup${t.caduca <= e.dia + 1 ? ' urgente' : ''}">${esc(t.nombre)}<small>${t.raciones} rac. · hasta el ${CONFIG.dias[t.caduca - 1]}</small></span>`).join('') : '<span class="vacia">Vacía. Mañana toca improvisar.</span>'}</div>
+        <p class="nota">${e.dia < 7 ? 'Mañana, ' + CONFIG.dias[e.dia] + '.' : 'Último día: después, el informe.'}</p>
         <div class="fija"><div class="dentro">
           <div class="cuenta"><b>${M.raciones(e)} rac.</b>en la nevera · agobio ${e.agobio}</div>
           <button class="btn fuerte" data-accion="siguiente">${e.dia >= 7 ? 'Ver el informe' : 'Siguiente día'}</button>
